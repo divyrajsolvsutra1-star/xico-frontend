@@ -1,6 +1,18 @@
 import type { NextConfig } from "next";
 
-const backendUrl = process.env.BACKEND_URL || "http://127.0.0.1:4000";
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/+$/, "");
+
+if (!configuredApiUrl) {
+  throw new Error("NEXT_PUBLIC_API_URL must be set in the frontend environment.");
+}
+
+const backendUrl = configuredApiUrl.replace(/\/api$/i, "");
+
+try {
+  new URL(backendUrl);
+} catch {
+  throw new Error("NEXT_PUBLIC_API_URL must be an absolute URL.");
+}
 
 const nextConfig: NextConfig = {
   /* config options here */

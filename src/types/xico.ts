@@ -1,3 +1,7 @@
+export interface AuthUser {
+  email: string;
+}
+
 export type OrderStatus =
   | "New"
   | "Confirmed"

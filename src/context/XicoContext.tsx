@@ -10,6 +10,7 @@ import React, {
 import toast from "react-hot-toast";
 import { xicoApi } from "@/lib/api";
 import type {
+  AuthUser,
   BootstrapPayload,
   CashTransaction,
   Order,
@@ -38,6 +39,10 @@ export interface MasterModalOptions {
 export type ToastType = "success" | "error" | "info";
 
 interface XicoContextValue {
+  user: AuthUser | null;
+  authLoading: boolean;
+  login: (email: string, password: string) => Promise<void>;
+  logout: () => Promise<void>;
   data: BootstrapPayload | null;
   loading: boolean;
   refreshing: boolean;
@@ -89,6 +94,8 @@ const XicoContext = createContext<XicoContextValue | null>(null);
 
 export function XicoProvider({ children }: { children: React.ReactNode }) {
   const [todayOverride, setTodayOverride] = useState<string>("");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [data, setData] = useState<BootstrapPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -135,6 +142,7 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
 
   const refreshData = useCallback(
     async (silent = false) => {
+      if (!user) return;
       try {
         if (silent) setRefreshing(true);
         else setLoading((prev) => (data === null ? true : prev));
@@ -149,10 +157,35 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
         setRefreshing(false);
       }
     },
-    [todayOverride, data],
+    [todayOverride, data, user],
   );
 
   useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { user: currentUser } = await xicoApi.getCurrentUser();
+        if (!cancelled) {
+          setUser(currentUser);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : "Backend unavailable");
+        }
+      } finally {
+        if (!cancelled) {
+          setAuthLoading(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!user) return;
+
     let cancelled = false;
     (async () => {
       try {
@@ -176,7 +209,21 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [todayOverride]);
+  }, [todayOverride, user]);
+
+  const login = useCallback(async (email: string, password: string) => {
+    const result = await xicoApi.login(email, password);
+    setError(null);
+    setLoading(true);
+    setUser(result.user);
+  }, []);
+
+  const logout = useCallback(async () => {
+    await xicoApi.logout();
+    setUser(null);
+    setData(null);
+    setError(null);
+  }, []);
 
   const reloadNow = useCallback(async () => {
     const payload = await xicoApi.getBootstrap(todayOverride);
@@ -307,6 +354,10 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
   return (
     <XicoContext.Provider
       value={{
+        user,
+        authLoading,
+        login,
+        logout,
         data,
         loading,
         refreshing,

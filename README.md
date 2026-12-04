@@ -2,6 +2,11 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
+Set `NEXT_PUBLIC_API_URL` in the frontend `.env` to the backend API URL (for local
+development, `http://localhost:4000/api`). The frontend sends `/api/*` requests
+through a Next.js rewrite to that server; MongoDB and login credentials are
+configured separately in the backend `.env`.
+
 First, run the development server:
 
 ```bash

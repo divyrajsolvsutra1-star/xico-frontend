@@ -1,4 +1,5 @@
 import type {
+  AuthUser,
   BootstrapPayload,
   CashTransaction,
   Order,
@@ -25,6 +26,18 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export const xicoApi = {
+  getCurrentUser() {
+    return request<{ user: AuthUser | null }>("/api/auth/me");
+  },
+  login(email: string, password: string) {
+    return request<{ user: AuthUser }>("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+  },
+  logout() {
+    return request<{ ok: boolean }>("/api/auth/logout", { method: "POST" });
+  },
   getBootstrap(today?: string) {
     const query = today ? `?today=${encodeURIComponent(today)}` : "";
     return request<BootstrapPayload>(`/api/bootstrap${query}`);

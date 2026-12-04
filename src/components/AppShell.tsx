@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Toaster } from "react-hot-toast";
 import { useXico } from "@/context/XicoContext";
 import { formatINR } from "@/lib/format";
+import { LoginScreen } from "./LoginScreen";
 import { CashModal } from "./CashModal";
 import { MasterEntryModal } from "./MasterEntryModal";
 import {
@@ -25,7 +26,6 @@ import {
 import { OrderModal } from "./OrderModal";
 import { ProductModal } from "./ProductModal";
 import { StockMovementModal } from "./StockMovementModal";
-import { DatePicker } from "./ui/DatePicker";
 
 const NAV_GROUPS = [
   {
@@ -68,19 +68,22 @@ const BREADCRUMB_MAP: Record<string, { group: string; label: string }> = {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const {
+    user,
+    authLoading,
+    logout,
     data,
     loading,
     refreshing,
     error,
-    todayDate,
-    setTodayDate,
     refreshData,
     openOrderModal,
     openCashModal,
+    notify,
   } = useXico();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const settings = data?.settings;
   const dashboard = data?.dashboard;
@@ -91,6 +94,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const crumb =
     BREADCRUMB_MAP[pathname || "/"] || { group: "MAIN", label: "Dashboard" };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f8f9fb]">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#eadde2] border-t-[#6b1d3a]" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
 
   return (
       <div className="min-h-screen flex bg-[#f8f9fb] text-[#1f161a]">
@@ -310,14 +325,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                         </div>
 
                                         <div className="flex items-center gap-2.5">
-                                          <div className="w-40">
-                                            <DatePicker
-                                              size="sm"
-                                              value={todayDate}
-                                              onChange={(d) => setTodayDate(d)}
-                                            />
-                                          </div>
-
                                           <button
                                             type="button"
                                             onClick={() => refreshData(true)}
@@ -355,6 +362,46 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                           >
                                             Settings
                                           </Link>
+                                          <div className="relative">
+                                            <button
+                                              type="button"
+                                              onClick={() => setProfileOpen((open) => !open)}
+                                              aria-expanded={profileOpen}
+                                              aria-label="Open profile menu"
+                                              className="inline-flex h-8 items-center gap-2 rounded-lg border border-[#dcd3d7] bg-white px-2.5 text-xs font-bold text-[#4c3740] hover:bg-[#f5eff2]"
+                                            >
+                                              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#fdf2f6] text-[10px] font-black text-[#6b1d3a]">
+                                                {user.email.slice(0, 1).toUpperCase()}
+                                              </span>
+                                              <span className="hidden xl:inline">Profile</span>
+                                            </button>
+                                            {profileOpen && (
+                                              <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-[#e6dfe3] bg-white p-2 shadow-lg">
+                                                <div className="truncate px-3 py-2 text-xs font-medium text-[#76626b]">
+                                                  {user.email}
+                                                </div>
+                                                <button
+                                                  type="button"
+                                                  onClick={async () => {
+                                                    try {
+                                                      await logout();
+                                                      setProfileOpen(false);
+                                                    } catch (err) {
+                                                      notify(
+                                                        err instanceof Error
+                                                          ? err.message
+                                                          : "Unable to sign out.",
+                                                        "error",
+                                                      );
+                                                    }
+                                                  }}
+                                                  className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#6b1d3a] hover:bg-[#fdf2f6]"
+                                                >
+                                                  Sign out
+                                                </button>
+                                              </div>
+                                            )}
+                                          </div>
                                         </div>
                                       </header>
 
