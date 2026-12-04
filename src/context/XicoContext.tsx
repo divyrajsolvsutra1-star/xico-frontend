@@ -228,7 +228,19 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
   const reloadNow = useCallback(async () => {
     const payload = await xicoApi.getBootstrap(todayOverride);
     setData(payload);
+    setError(null);
   }, [todayOverride]);
+
+  const reloadAfterMutation = useCallback(async () => {
+    try {
+      await reloadNow();
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Could not refresh saved data.";
+      setError(message);
+      notify(`Saved successfully, but refresh failed: ${message}`, "error");
+    }
+  }, [reloadNow, notify]);
 
   const saveOrder = useCallback(
     async (payload: Partial<Order>, id?: string) => {
@@ -239,18 +251,18 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
         await xicoApi.createOrder(payload, todayDate);
         notify("New order created");
       }
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [todayDate, notify, reloadNow],
+    [todayDate, notify, reloadAfterMutation],
   );
 
   const deleteOrder = useCallback(
     async (id: string) => {
       await xicoApi.deleteOrder(id);
       notify("Order deleted");
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [notify, reloadNow],
+    [notify, reloadAfterMutation],
   );
 
   const markOrderPayment = useCallback(
@@ -264,9 +276,9 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
           ? "Payment marked Yes & Cash IN recorded"
           : "Payment marked Yes",
       );
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [todayDate, notify, reloadNow],
+    [todayDate, notify, reloadAfterMutation],
   );
 
   const saveProduct = useCallback(
@@ -281,19 +293,19 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
         saved = res.product;
         notify("Product added");
       }
-      await reloadNow();
+      await reloadAfterMutation();
       return saved;
     },
-    [todayDate, notify, reloadNow],
+    [todayDate, notify, reloadAfterMutation],
   );
 
   const deleteProduct = useCallback(
     async (id: string) => {
       await xicoApi.deleteProduct(id);
       notify("Product deleted");
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [notify, reloadNow],
+    [notify, reloadAfterMutation],
   );
 
   const saveStockMovement = useCallback(
@@ -305,18 +317,18 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
         await xicoApi.createStockMovement(payload, todayDate);
         notify("Stock movement recorded");
       }
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [todayDate, notify, reloadNow],
+    [todayDate, notify, reloadAfterMutation],
   );
 
   const deleteStockMovement = useCallback(
     async (id: string) => {
       await xicoApi.deleteStockMovement(id);
       notify("Stock movement deleted");
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [notify, reloadNow],
+    [notify, reloadAfterMutation],
   );
 
   const saveCash = useCallback(
@@ -328,27 +340,27 @@ export function XicoProvider({ children }: { children: React.ReactNode }) {
         await xicoApi.createCash(payload, todayDate);
         notify("Cash entry added");
       }
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [todayDate, notify, reloadNow],
+    [todayDate, notify, reloadAfterMutation],
   );
 
   const deleteCash = useCallback(
     async (id: string) => {
       await xicoApi.deleteCash(id);
       notify("Cash entry deleted");
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [notify, reloadNow],
+    [notify, reloadAfterMutation],
   );
 
   const saveSettings = useCallback(
     async (payload: Partial<Settings>) => {
       await xicoApi.updateSettings(payload);
       notify("Settings saved");
-      await reloadNow();
+      await reloadAfterMutation();
     },
-    [notify, reloadNow],
+    [notify, reloadAfterMutation],
   );
 
   return (

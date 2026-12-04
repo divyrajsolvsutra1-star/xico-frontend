@@ -351,6 +351,10 @@ export default function StockPage() {
     {
       key: "code",
       header: "Code",
+      width: "92px",
+      stickyLeft: "0px",
+      headerClassName: "shadow-[1px_0_0_#e5e7eb]",
+      cellClassName: "shadow-[1px_0_0_#e5e7eb]",
       sortable: true,
       sortValue: (p) => p.code,
       render: (p) => (
@@ -360,6 +364,10 @@ export default function StockPage() {
     {
       key: "name",
       header: "Product",
+      width: "210px",
+      stickyLeft: "92px",
+      headerClassName: "shadow-[1px_0_0_#e5e7eb]",
+      cellClassName: "shadow-[1px_0_0_#e5e7eb]",
       sortable: true,
       sortValue: (p) => p.name.toLowerCase(),
       render: (p) => (

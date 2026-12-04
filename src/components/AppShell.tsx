@@ -444,7 +444,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                                   </div>
 
                                   <Toaster
-                                    position="bottom-right"
+                                    position="top-right"
                                     containerStyle={{ zIndex: 110 }}
                                     toastOptions={{
                                       duration: 3500,

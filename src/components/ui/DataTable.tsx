@@ -14,6 +14,7 @@ export interface DataTableColumn<T> {
   headerClassName?: string;
   cellClassName?: string;
   width?: string;
+  stickyLeft?: string;
 }
 
 interface DataTableProps<T> {
@@ -124,11 +125,20 @@ export function DataTable<T>({
                                 return (
                                   <th
                                     key={col.key}
-                                    style={col.width ? { width: col.width } : undefined}
+                                    style={{
+                                      ...(col.width ? { width: col.width } : {}),
+                                      ...(col.stickyLeft !== undefined
+                                        ? {
+                                            position: "sticky" as const,
+                                            left: col.stickyLeft,
+                                          }
+                                        : {}),
+                                    }}
                                     onClick={() => handleSort(col)}
                                     className={`px-4 py-3 text-xs font-semibold uppercase tracking-wider whitespace-nowrap ${alignClass} ${col.sortable
                                         ? "cursor-pointer select-none hover:bg-[#f1f3f6]"
                                         : ""
+                                      } ${col.stickyLeft !== undefined ? "z-20 bg-[#f8f9fb]" : ""
                                       } ${col.headerClassName || ""}`}
                                   >
                                     <span className="inline-flex items-center gap-1.5">
@@ -172,7 +182,17 @@ export function DataTable<T>({
                                       return (
                                         <td
                                           key={col.key}
-                                          className={`px-4 py-3 text-sm text-[#1f161a] ${alignClass} ${col.cellClassName || ""}`}
+                                          style={{
+                                            ...(col.width ? { width: col.width } : {}),
+                                            ...(col.stickyLeft !== undefined
+                                              ? {
+                                                  position: "sticky" as const,
+                                                  left: col.stickyLeft,
+                                                }
+                                              : {}),
+                                          }}
+                                          className={`px-4 py-3 text-sm text-[#1f161a] ${alignClass} ${col.stickyLeft !== undefined ? "z-10 bg-white" : ""
+                                          } ${col.cellClassName || ""}`}
                                         >
                                           {col.render(row, startIndex + idx)}
                                         </td>

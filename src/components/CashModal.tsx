@@ -77,11 +77,24 @@ function CashModalInner({
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [submitting, setSubmitting] = useState(false);
 
+  const categoriesForType = categories.filter(
+    (item) => item.defaultType === type || (editing && item.name === category),
+  );
+
+  const handleTypeChange = (nextType: "IN" | "OUT") => {
+    setType(nextType);
+    const currentCategory = categories.find((item) => item.name === category);
+    if (currentCategory?.defaultType !== nextType) {
+      setCategory(
+        categories.find((item) => item.defaultType === nextType)?.name || "",
+      );
+      setErrors((p) => ({ ...p, category: undefined }));
+    }
+  };
+
   const handleCategoryChange = (newCat: string) => {
     setCategory(newCat);
     setErrors((p) => ({ ...p, category: undefined }));
-    const matched = categories.find((c) => c.name === newCat);
-    if (matched) setType(matched.defaultType);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -160,7 +173,7 @@ function CashModalInner({
         <div className="grid grid-cols-2 gap-2 p-1 bg-[#f5eff2] rounded-xl">
           <button
             type="button"
-            onClick={() => setType("IN")}
+            onClick={() => handleTypeChange("IN")}
             className={`py-2 rounded-lg font-semibold text-sm transition-all ${type === "IN"
                 ? "bg-emerald-600 text-white shadow-xs"
                 : "text-[#4c3740] hover:text-[#1f161a]"
@@ -170,7 +183,7 @@ function CashModalInner({
           </button>
           <button
             type="button"
-            onClick={() => setType("OUT")}
+            onClick={() => handleTypeChange("OUT")}
             className={`py-2 rounded-lg font-semibold text-sm transition-all ${type === "OUT"
                 ? "bg-rose-600 text-white shadow-xs"
                 : "text-[#4c3740] hover:text-[#1f161a]"
@@ -211,7 +224,7 @@ function CashModalInner({
             value={category}
             onChange={handleCategoryChange}
             error={errors.category}
-            options={categories.map((c) => ({
+            options={categoriesForType.map((c) => ({
               value: c.name,
               label: c.name,
               badge: c.defaultType,

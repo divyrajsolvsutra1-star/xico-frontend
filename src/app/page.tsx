@@ -77,6 +77,7 @@ function MetricCard({
       const latestActivityDate = [
     ...orders.map((o) => o.orderDate),
     ...cashTransactions.map((c) => c.date),
+    ...data.stockMovements.map((movement) => movement.date),
       ]
       .filter(Boolean)
       .sort()
