@@ -11,6 +11,8 @@ export function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
   const [loginError, setLoginError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
@@ -21,12 +23,25 @@ export function LoginScreen() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-[#f8f9fb] px-4 py-8">
       <form
+        noValidate
         onSubmit={async (event) => {
           event.preventDefault();
-          setSubmitting(true);
           setLoginError("");
+
+          const trimmedEmail = email.trim();
+          const nextEmailError = !trimmedEmail
+            ? "Email is required."
+            : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)
+              ? ""
+              : "Enter a valid email address.";
+          const nextPasswordError = password ? "" : "Password is required.";
+          setEmailError(nextEmailError);
+          setPasswordError(nextPasswordError);
+          if (nextEmailError || nextPasswordError) return;
+
+          setSubmitting(true);
           try {
-            await login(email, password);
+            await login(trimmedEmail, password);
           } catch (err) {
             setLoginError(
               err instanceof Error ? err.message : "Unable to sign in.",
@@ -57,8 +72,13 @@ export function LoginScreen() {
             label="Email"
             autoComplete="username"
             required
+            error={emailError}
             value={email}
-            onChange={(event) => setEmail(event.target.value)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setEmailError("");
+              setLoginError("");
+            }}
           />
           <Input
             id="login-password"
@@ -66,8 +86,13 @@ export function LoginScreen() {
             label="Password"
             autoComplete="current-password"
             required
+            error={passwordError}
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setPasswordError("");
+              setLoginError("");
+            }}
             rightAddon={
               <button
                 type="button"

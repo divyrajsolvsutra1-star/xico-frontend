@@ -49,6 +49,8 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={id}
             required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error && id ? `${id}-error` : undefined}
             className={`w-full bg-transparent px-3 text-[#1f161a] placeholder:text-[#9c8992] focus:outline-none ${heightClass} ${leftAddon ? "pl-2" : ""
               } ${rightAddon ? "pr-2" : ""} ${className}`}
             {...rest}
@@ -60,7 +62,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           )}
         </div>
         {error ? (
-          <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>
+          <p
+            id={id ? `${id}-error` : undefined}
+            role="alert"
+            className="mt-1 text-xs font-medium text-rose-600"
+          >
+            {error}
+          </p>
         ) : hint ? (
           <p className="mt-1 text-xs text-[#76626b]">{hint}</p>
         ) : null}
