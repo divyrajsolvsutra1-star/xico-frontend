@@ -6,6 +6,8 @@ Set `NEXT_PUBLIC_API_URL` in the frontend `.env` to the backend API URL (for loc
 development, `http://localhost:4000/api`). The frontend sends `/api/*` requests
 through a Next.js rewrite to that server; MongoDB and login credentials are
 configured separately in the backend `.env`.
+For Vercel, set this variable in the project's environment settings to the
+deployed backend API URL, not `localhost`.
 
 First, run the development server:
 
